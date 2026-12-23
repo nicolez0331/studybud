@@ -1,0 +1,31 @@
+{
+  "name": "studybud",
+  "private": true,
+  "version": "2.0.0",
+  "description": "StudyBud: an AI study assistant that breaks deadlines into steps, plans them around your classes, and fixes the plan at the right moment when your week changes",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "start": "node server.mjs",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "engines": {
+    "node": ">=20.19"
+  },
+  "dependencies": {
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "@vitejs/plugin-react": "^5.0.0",
+    "typescript": "^6.0.0",
+    "vite": "^7.1.0",
+    "vitest": "^3.2.0"
+  }
+}
