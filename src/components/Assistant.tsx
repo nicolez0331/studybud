@@ -7,7 +7,7 @@ import { assistantStatus, busyState } from '../engine/proactive';
 import { fmtTime } from '../engine/time';
 import { useAIConnection, useStore } from '../store/context';
 import type { ChatMessage, EmailDraft } from '../types';
-import { AssistantCards, PromptCard } from './Cards';
+import { AssistantCards, PromptCard, visiblePrompts } from './Cards';
 import { IconCheck, IconCopy, IconMail, IconSend, IconSparkle, IconX } from './Icons';
 import { useUI } from './ui';
 import { STUDY_LINK } from '../study';
@@ -242,6 +242,12 @@ export function AssistantPanel({ onClose, prefill }: { onClose?: () => void; pre
   const { state } = useStore();
   const inline = new Set(state.chat.flatMap((m) => m.cards ?? (m.promptId ? [m.promptId] : [])));
   const held = state.prompts.some((p) => p.status === 'pending' && p.heldReason);
+  // A new suggestion comes after the chat, and the panel scrolls to it so it can't be missed.
+  const cards = useRef<HTMLDivElement>(null);
+  const newest = visiblePrompts(state.prompts).filter((p) => !inline.has(p.id)).map((p) => p.id).sort().join(' ');
+  useEffect(() => {
+    if (newest) cards.current?.scrollIntoView({ block: 'nearest' });
+  }, [newest]);
   return (
     <aside className="assistant" aria-label="Assistant">
       <header className="assistant-head">
@@ -256,8 +262,10 @@ export function AssistantPanel({ onClose, prefill }: { onClose?: () => void; pre
         ) : null}
       </header>
       <div className="assistant-scroll">
-        <AssistantCards exclude={inline} />
         <Conversation />
+        <div ref={cards}>
+          <AssistantCards exclude={inline} />
+        </div>
         {!state.chat.length && !state.prompts.some((p) => p.status === 'shown') ? (
           <p className="assistant-empty">
             {held ? 'Nothing to act on yet. Waiting updates appear here at a better moment.' : STUDY_LINK ? 'Nothing needs your attention right now.' : 'Nothing needs your attention right now. When your week changes, suggestions appear here.'}
